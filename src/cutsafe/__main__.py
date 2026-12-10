@@ -26,7 +26,7 @@ def load_sessions(path: str) -> list[tuple[str, Any]]:
         rows = [json.loads(line) for line in text.splitlines() if line.strip()]
         if rows and isinstance(rows[0], dict) and "messages" in rows[0]:
             return [(f"{path}#{n}", row.get("messages")) for n, row in enumerate(rows, 1)]
-        return [(path, rows)]
+        return [(path, rows)] if rows else []
     data = json.loads(text)
     return [(path, data.get("messages") if isinstance(data, dict) else data)]
 
@@ -81,6 +81,8 @@ def _stress(args: argparse.Namespace) -> int:
         if len(sessions) != 1:
             raise ValueError(f"{args.history} has {len(sessions)} sessions; pass one")
         history = sessions[0][1]
+        if history is None:  # None would silently test the built-in sample instead
+            raise ValueError(f"no messages in {args.history}")
     report = stress(fn, history, args.format, only=args.only)
     print(report.explain())
     if args.save and report.failures:
@@ -96,7 +98,14 @@ def _stress(args: argparse.Namespace) -> int:
 def _check(args: argparse.Namespace) -> int:
     total = broken = 0
     for path in args.paths:
-        for label, messages in load_sessions(path):
+        try:
+            sessions = load_sessions(path)
+        except (OSError, ValueError, AttributeError) as error:
+            total += 1
+            broken += 1
+            print(f"{path}: unreadable: {error}")
+            continue
+        for label, messages in sessions:
             total += 1
             try:
                 report = validate(messages, args.format)

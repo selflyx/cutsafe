@@ -191,3 +191,28 @@ def test_check_reads_a_file_with_a_byte_order_mark(tmp_path):
     path = tmp_path / "bom.json"
     path.write_text(json.dumps(cutsafe.sample(turns=1)), encoding="utf-8-sig")
     assert main(["check", str(path)]) == 0
+
+
+def test_nothing_to_test_is_not_a_pass():
+    with pytest.raises(ValueError, match="nothing to test"):
+        cutsafe.stress(lambda m: m, [])
+    with pytest.raises(ValueError, match="nothing to test"):
+        cutsafe.stress(lambda m: m, [{"role": "user", "content": "hi"}], only=["crashed"])
+
+
+def test_a_history_file_without_messages_does_not_fall_back_to_the_sample(tmp_path, capsys):
+    (tmp_path / "mine.py").write_text("def same(m):\n    return m\n", encoding="utf-8")
+    wrong = write(tmp_path / "wrong.json", {"conversation": []})
+    assert main(["stress", f"{tmp_path / 'mine.py'}:same", "--history", wrong]) == 2
+    assert "no messages" in capsys.readouterr().err
+
+
+def test_check_carries_on_past_a_corrupt_file_and_flags_an_empty_one(tmp_path, capsys):
+    corrupt = tmp_path / "corrupt.json"
+    corrupt.write_text("{", encoding="utf-8")
+    good = write(tmp_path / "good.json", cutsafe.sample(turns=1))
+    assert main(["check", str(corrupt), good]) == 1
+    assert "2 session(s), 1 broken" in capsys.readouterr().out
+    empty = tmp_path / "empty.jsonl"
+    empty.write_text("", encoding="utf-8")
+    assert main(["check", str(empty)]) == 2

@@ -100,7 +100,7 @@ class StressReport:
             lines.append("")
             lines.append(f"{group} / {reason} ({len(found)}), first one:")
             lines.append(f"  {found[0].detail}")
-        if TURN in self.tried and not self.changed:
+        if self.tried.get(TURN) and not self.changed and not self.failed(TURN):
             lines.append("")
             lines.append(
                 "note: your function never changed a healthy history. If it trims, this "
@@ -128,7 +128,7 @@ def stress(
 
     Raises:
         InvalidHistoryError: ``history`` is already broken. Run ``repair()`` on it.
-        ValueError: unknown group in ``only``.
+        ValueError: unknown group in ``only``, or nothing in ``history`` to test.
     """
     if history is None:
         history = sample("openai" if provider == "auto" else provider)
@@ -160,6 +160,8 @@ def stress(
             Failure(group, reason, number, detail, copy.deepcopy(state), output)
             for reason, detail in problems
         ]
+    if not sum(tried.values()):
+        raise ValueError("nothing to test: the history has no point that these groups cover")
     return StressReport(adapter.name, tried, changed, tuple(failures))
 
 
