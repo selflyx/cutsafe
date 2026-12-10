@@ -67,7 +67,9 @@ def main():
         wait(0.3)
         reports[fn.__name__] = report = cutsafe.stress(fn)
         for group, label in GROUPS.items():
-            print(f"   {label:<26}{report.failed(group):>3} of {report.tried[group]} with a problem")
+            print(
+                f"   {label:<26}{report.failed(group):>3} of {report.tried[group]} with a problem"
+            )
         wait(0.3)
         if rejected := first(report, "rejected"):
             error = rejected.detail.split("documented API error: ")[-1]
