@@ -134,7 +134,7 @@ python -m cutsafe repair session.json         # prints a repaired copy; the file
 
 A repaired history says a missing tool call "was not executed, or its result was lost" and tells the model not to
 assume it succeeded. If the tool writes something (a charge, an email), check what really happened before it runs
-again. [revenant](https://github.com/selflyx/revenant) tests that half of the problem.
+again.
 
 In your own agent loop:
 
