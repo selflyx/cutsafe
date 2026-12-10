@@ -3,7 +3,7 @@ from typing import Any
 
 import pytest
 
-import turnsafe as ts
+import cutsafe as ts
 from tests.builders import aa, au, oa, osys, ot, ou, res, thinking, use
 
 

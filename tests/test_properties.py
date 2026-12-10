@@ -1,4 +1,4 @@
-"""Property tests: the guarantees turnsafe makes, checked on random broken histories.
+"""Property tests: the guarantees cutsafe makes, checked on random broken histories.
 
 Histories are generated valid, then damaged the ways real agents damage them:
 naive trimming (dropping a prefix), losing messages (crashes, persistence
@@ -13,10 +13,10 @@ from typing import Any
 from hypothesis import assume, given, settings
 from hypothesis import strategies as st
 
-import turnsafe as ts
+import cutsafe as ts
+from cutsafe._thinking import THINKING_BLOCKS as THINKING
+from cutsafe._thinking import first_change
 from tests.builders import aa, au, oa, osys, ot, ou, res, thinking, use
-from turnsafe._thinking import THINKING_BLOCKS as THINKING
-from turnsafe._thinking import first_change
 
 Msg = dict[str, Any]
 

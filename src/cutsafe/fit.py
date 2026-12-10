@@ -160,10 +160,16 @@ def fit_detailed(
 
 def split_turns(adapter: Adapter, msgs: list[Message]) -> list[list[Message]]:
     """Split into turns. Anything before the first user message is its own turn."""
+    last_reply = max((i for i, m in enumerate(msgs) if m.get("role") == "assistant"), default=None)
     turns: list[list[Message]] = []
-    for msg in msgs:
-        if not turns or adapter.is_turn_start(msg):
+    unread = False  # tool results the model has not answered yet
+    for i, msg in enumerate(msgs):
+        # A user message queued behind unread results stays in their turn,
+        # otherwise fit() could drop results the model never saw.
+        if not turns or (adapter.is_turn_start(msg) and not unread):
             turns.append([msg])
         else:
             turns[-1].append(msg)
+        if last_reply is not None and i > last_reply and adapter.result_items(msg):
+            unread = True
     return turns

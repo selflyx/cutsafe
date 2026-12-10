@@ -1,6 +1,9 @@
-# Provider rules turnsafe checks
+# Provider rules cutsafe checks
 
-This page lists every rule `turnsafe` enforces. For each rule you'll find the API error it
+This page comes from [turnsafe](https://github.com/Yasir-Khan-7/turnsafe) by Yasir Khan. Selflyx re-read the two Anthropic
+tool result placement rules in the official docs on 2026-12-11.
+
+This page lists every rule `cutsafe` enforces. For each rule you'll find the API error it
 prevents, where the rule comes from, and what `repair()` does about it. The rules were
 verified against the official docs and real API error reports on 2026-09-28.
 
@@ -18,7 +21,7 @@ OpenAI spells "preceeding" with a double e; OpenAI-compatible servers often spel
   `misplaced_tool_result`, and `repair()` moves it back next to its call. The real result is
   never replaced by a placeholder.
 - **Ids must be strings.** Every tool call and result id must be a non-empty string. Otherwise
-  turnsafe raises a `ValueError` naming the position (for example
+  cutsafe raises a `ValueError` naming the position (for example
   `messages[3].tool_calls[0].id`), because a call without a usable id can't be checked.
 
 ## OpenAI Chat Completions
@@ -39,7 +42,7 @@ Not flagged:
 - **The same id reused in a later turn.** Some OpenAI-compatible servers restart ids at
   `call_0` every turn.
 - **A `system` or `developer` message between two tool answers.** It's unclear whether the API
-  accepts this. turnsafe treats it strictly: an answer after the interruption is reported as
+  accepts this. cutsafe treats it strictly: an answer after the interruption is reported as
   misplaced.
 
 Sources: [openai-python assistant message type](https://github.com/openai/openai-python/blob/main/src/openai/types/chat/chat_completion_assistant_message_param.py),
@@ -65,7 +68,7 @@ and error reports that quote the exact wording:
 
 **The API merges consecutive messages with the same role** into one turn before it checks the
 rules ("Consecutive `user` or `assistant` turns in your request will be combined into a single
-turn"). turnsafe does the same:
+turn"). cutsafe does the same:
 - Results spread over several user messages in a row are valid.
 - Tool calls spread over several assistant messages in a row are one turn, answered by the user
   turn that follows.
@@ -74,7 +77,7 @@ turn"). turnsafe does the same:
 
 **Server tools need no client result.** This covers `server_tool_use` blocks with their
 `web_search_tool_result`, `mcp_tool_use` and other result blocks, which the model produces
-inside the same assistant message. turnsafe never splits an assistant message, so these
+inside the same assistant message. cutsafe never splits an assistant message, so these
 pairs always stay together.
 
 Sources:
@@ -105,9 +108,9 @@ whether removing *all* of the latest turn's thinking is allowed, and in manual e
 mode a tool-loop turn without it is rejected:
 ``Expected `thinking` or `redacted_thinking`, but found `tool_use`.``
 
-What turnsafe does:
+What cutsafe does:
 
-- By default (`thinking="keep"`), turnsafe never touches thinking blocks.
+- By default (`thinking="keep"`), cutsafe never touches thinking blocks.
 - **With `thinking="strip_after_change"`**, for Fable 5.1 or Opus 5.5 with prefix binding:
   - `repair()` finds the first block it had to change. It removes the thinking blocks that come
     after that point and keeps those before it.
@@ -124,14 +127,14 @@ Sources:
 - [Preserved thinking](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking)
 - [Thinking troubleshooting](https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting)
 
-## Rules turnsafe does not check (v0.1)
+## Rules cutsafe does not check (v0.1)
 
 - **Prefill.** Claude 4.6 and newer models reject a conversation that ends with an assistant
   message (`This model does not support assistant message prefill`). A stored history
   normally ends with the assistant's reply, and you append the next user message before
-  sending, so turnsafe doesn't warn about it.
+  sending, so cutsafe doesn't warn about it.
 - **Where a mid-conversation `system` message may go.** It must follow a user turn, and be
-  followed by an assistant turn or be last. turnsafe only checks that it doesn't split a tool
+  followed by an assistant turn or be last. cutsafe only checks that it doesn't split a tool
   call from its result.
 - **A pending `server_tool_use`.** When an assistant turn ends on a `server_tool_use` that has
   no result yet, the next user message may contain only `tool_result` blocks.

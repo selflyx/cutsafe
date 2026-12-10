@@ -91,19 +91,19 @@ class Report:
             raise InvalidHistoryError(self)
 
 
-class TurnsafeError(Exception):
-    """Base class for turnsafe exceptions."""
+class CutsafeError(Exception):
+    """Base class for cutsafe exceptions."""
 
 
-class InvalidHistoryError(TurnsafeError, ValueError):
+class InvalidHistoryError(CutsafeError, ValueError):
     """The history breaks provider rules. ``.report`` has the details."""
 
     def __init__(self, report: Report) -> None:
         self.report = report
-        super().__init__(report.explain() + "\nCall turnsafe.repair() to fix it.")
+        super().__init__(report.explain() + "\nCall cutsafe.repair() to fix it.")
 
 
-class ContextBudgetError(TurnsafeError, ValueError):
+class ContextBudgetError(CutsafeError, ValueError):
     """Even the smallest history ``fit()`` may return is over budget."""
 
     def __init__(self, needed: int, max_tokens: int) -> None:
@@ -115,5 +115,5 @@ class ContextBudgetError(TurnsafeError, ValueError):
         )
 
 
-class ProviderDetectionError(TurnsafeError, ValueError):
+class ProviderDetectionError(CutsafeError, ValueError):
     """``provider="auto"`` could not tell which message format this is."""

@@ -1,9 +1,9 @@
-"""Contract tests against the real APIs. Skipped unless TURNSAFE_LIVE=1.
+"""Contract tests against the real APIs. Skipped unless CUTSAFE_LIVE=1.
 
 Each case is a history the API rejects as-is. We assert that the raw history
 gets a 400 (so the case really is broken) and that ``repair()`` output does not.
 
-    TURNSAFE_LIVE=1 OPENAI_API_KEY=... ANTHROPIC_API_KEY=... pytest tests/test_live.py
+    CUTSAFE_LIVE=1 OPENAI_API_KEY=... ANTHROPIC_API_KEY=... pytest tests/test_live.py
 """
 
 from __future__ import annotations
@@ -13,12 +13,12 @@ from typing import Any
 
 import pytest
 
-import turnsafe as ts
+import cutsafe as ts
 from tests.builders import aa, au, oa, ot, ou, res, use
 
 pytestmark = [
     pytest.mark.live,
-    pytest.mark.skipif(os.environ.get("TURNSAFE_LIVE") != "1", reason="set TURNSAFE_LIVE=1"),
+    pytest.mark.skipif(os.environ.get("CUTSAFE_LIVE") != "1", reason="set CUTSAFE_LIVE=1"),
 ]
 
 OPENAI_TOOLS = [
@@ -58,7 +58,7 @@ ANTHROPIC_BROKEN = {
 def _openai(messages: list[dict[str, Any]]) -> None:
     openai = pytest.importorskip("openai")
     openai.OpenAI().chat.completions.create(
-        model=os.environ.get("TURNSAFE_OPENAI_MODEL", "gpt-4o-mini"),
+        model=os.environ.get("CUTSAFE_OPENAI_MODEL", "gpt-4o-mini"),
         messages=messages,
         tools=OPENAI_TOOLS,
         max_tokens=1,
@@ -68,7 +68,7 @@ def _openai(messages: list[dict[str, Any]]) -> None:
 def _anthropic(messages: list[dict[str, Any]]) -> None:
     anthropic = pytest.importorskip("anthropic")
     anthropic.Anthropic().messages.create(
-        model=os.environ.get("TURNSAFE_ANTHROPIC_MODEL", "claude-haiku-4-5"),
+        model=os.environ.get("CUTSAFE_ANTHROPIC_MODEL", "claude-haiku-4-5"),
         messages=messages,
         tools=ANTHROPIC_TOOLS,
         max_tokens=1,

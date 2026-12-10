@@ -4,7 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - 2026-09-28
+## cutsafe 0.1.0 - 2026-12-11 (Selflyx)
+
+### Added
+
+- `stress()` and `sample()`: run a history function on healthy, crashed and queued states and
+  report what the API would reject, what was silently lost and what raised.
+- `python -m cutsafe stress | check | repair`, including `--cmd` for non-Python code.
+- `demo.py`, `tests/test_stress.py`, Windows in CI.
+
+### Fixed
+
+- `fit()` could drop tool results the model had not read when a user message was queued behind
+  them and the budget was tight.
+
+### Changed
+
+- Package renamed from `turnsafe` to `cutsafe` (`CutsafeError`, `CUTSAFE_LIVE`).
+- Removed upstream's release workflow, contributor, agent and security documents, issue
+  templates and the examples that need API keys.
+
+## turnsafe 0.1.0 - 2026-09-28 (upstream, by Yasir Khan)
 
 ### Added
 

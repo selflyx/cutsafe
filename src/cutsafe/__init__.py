@@ -1,10 +1,12 @@
-"""turnsafe: validate, repair and trim LLM chat history without orphaning tool calls.
+"""cutsafe: validate, repair and trim LLM chat history without orphaning tool calls.
 
-    import turnsafe
+    import cutsafe
 
-    report = turnsafe.validate(messages)           # what the API would reject, and why
-    messages = turnsafe.repair(messages)           # fix orphaned / missing / misplaced results
-    messages = turnsafe.fit(messages, 100_000)     # trim whole turns to a token budget
+    report = cutsafe.validate(messages)           # what the API would reject, and why
+    messages = cutsafe.repair(messages)           # fix orphaned / missing / misplaced results
+    messages = cutsafe.fit(messages, 100_000)     # trim whole turns to a token budget
+
+    report = cutsafe.stress(my_trim_function)      # does YOUR history code survive?
 
 Works on plain OpenAI Chat Completions and Anthropic Messages dicts. No
 dependencies, no framework, no network.
@@ -22,15 +24,16 @@ from ._types import (
     TOOL_RESULT_NOT_FIRST,
     UNANSWERED_TOOL_CALL,
     ContextBudgetError,
+    CutsafeError,
     Fix,
     InvalidHistoryError,
     ProviderDetectionError,
     Report,
-    TurnsafeError,
     Violation,
 )
 from .fit import FitResult, fit, fit_detailed
 from .repair import DEFAULT_PLACEHOLDER, repair, repair_detailed
+from .stress import Failure, StressReport, sample, stress
 from .tokens import approx_tokens
 from .validate import validate
 
@@ -48,12 +51,14 @@ __all__ = [
     "TOOL_RESULT_NOT_FIRST",
     "UNANSWERED_TOOL_CALL",
     "ContextBudgetError",
+    "CutsafeError",
+    "Failure",
     "FitResult",
     "Fix",
     "InvalidHistoryError",
     "ProviderDetectionError",
     "Report",
-    "TurnsafeError",
+    "StressReport",
     "Violation",
     "__version__",
     "approx_tokens",
@@ -62,5 +67,7 @@ __all__ = [
     "fit_detailed",
     "repair",
     "repair_detailed",
+    "sample",
+    "stress",
     "validate",
 ]
