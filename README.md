@@ -4,6 +4,9 @@
 
 Based on [turnsafe](https://github.com/Yasir-Khan-7/turnsafe) by Yasir Khan (MIT).
 
+> **Status:** the rules are **not yet verified against the live APIs**. They come from provider documentation and
+> public error reports. **OpenAI Responses and Gemini are not supported yet.**
+
 When a tool call and its result come apart, the model API rejects the request:
 
 ```text
@@ -28,6 +31,8 @@ python demo.py
 ```
 
 Python 3.10 or newer. Nothing to install, no API key, no network. Windows or Linux.
+
+![python -B demo.py: three ways of preparing a history, and how many of each the API would reject](docs/demo.gif)
 
 The demo runs three ways of preparing a history over a made-up support session:
 
@@ -146,11 +151,12 @@ request = cutsafe.fit(cutsafe.repair(messages), max_tokens=150_000)
 
 ## Limits
 
-- Formats: OpenAI Chat Completions (and compatible APIs) and Anthropic Messages. **Not** the OpenAI Responses
-  API and not Gemini.
-- The rules come from provider documentation and from error text in public reports. Sources are in
-  [docs/rules.md](docs/rules.md). `CUTSAFE_LIVE=1 python -m pytest tests/test_live.py` checks them against the
-  real APIs with your own keys. Selflyx has not run that.
+- Supported: OpenAI Chat Completions (and compatible APIs) and Anthropic Messages. OpenAI Responses and Gemini
+  are not supported yet.
+- The rules are not yet verified against the live APIs. They come from provider documentation and from error
+  text in public reports; sources are in [docs/rules.md](docs/rules.md). To check them with your own keys, install
+  `openai` and `anthropic`, then run `CUTSAFE_LIVE=1 python -m pytest tests/test_live.py`. Without those packages
+  the tests are skipped, not passed. `CUTSAFE_OPENAI_MODEL` and `CUTSAFE_ANTHROPIC_MODEL` choose the models.
 - It checks the structure of what you send, not whether the model answers well after trimming.
 - It does not check Claude's thinking-block prefix rule. See
   [docs/rules.md](docs/rules.md#anthropic-thinking-blocks) if you replay thinking blocks.
@@ -164,7 +170,7 @@ request = cutsafe.fit(cutsafe.repair(messages), max_tokens=150_000)
 - A command line: `stress`, `check` and `repair`, including `--cmd` for code in any language.
 - A fix in `fit()`: with a tight budget it could drop tool results the model had not read when a user message
   was queued behind them. It now keeps them together, or raises `ContextBudgetError`.
-- `demo.py`, tests for all of the above, and a Windows job in CI.
+- `demo.py` and its recording, tests for all of the above, and a Windows job in CI.
 - The package is renamed to `cutsafe`.
 
 ## Development

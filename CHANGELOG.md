@@ -11,7 +11,7 @@ All notable changes to this project are documented here. The format follows
 - `stress()` and `sample()`: run a history function on healthy, crashed and queued states and
   report what the API would reject, what was silently lost and what raised.
 - `python -m cutsafe stress | check | repair`, including `--cmd` for non-Python code.
-- `demo.py`, `tests/test_stress.py`, Windows in CI.
+- `demo.py` and its recording in `docs/`, `tests/test_stress.py`, Windows in CI.
 
 ### Fixed
 
@@ -55,5 +55,5 @@ All notable changes to this project are documented here. The format follows
 - `approx_tokens()`: an offline token estimate that counts images as images.
 - `detect_provider()` and `provider="auto"`.
 - Accepts SDK message objects that have `model_dump()`.
-- Property-based tests for the invariants listed in `AGENT.md`, and opt-in live contract tests
+- Property-based tests for the invariants, and opt-in live contract tests
   against both APIs.
