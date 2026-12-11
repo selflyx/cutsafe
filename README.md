@@ -187,4 +187,4 @@ python -m ruff check src tests demo.py
 MIT. Original work Copyright (c) 2026 Yasir Khan, see [LICENSE](LICENSE). Changes are released under the same
 licence, see [NOTICE](NOTICE).
 
-Maintained by Selflyx Labs. We build and run production AI for technical teams.
+Maintained by Selflyx Labs. We build and run production AI for technical teams. [selflyx.com](https://selflyx.com) · hello@selflyx.com
